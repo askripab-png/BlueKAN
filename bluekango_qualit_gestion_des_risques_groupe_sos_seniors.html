@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlueKanGo — Qualité & Gestion des Risques | Groupe SOS Seniors</title>
+  <!-- Chargement de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-[#dbeafe] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-900">
+
+  <!-- Barre supérieure BlueKanGo | Groupe SOS Seniors -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-sky-200/80 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identité BlueKanGo & Groupe SOS Seniors -->
+      <div class="flex items-center gap-3.5">
+        <div class="flex items-center gap-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 text-white font-extrabold text-sm px-3.5 py-2 rounded-xl tracking-wide shadow-md shadow-indigo-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <span>BlueKanGo</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg text-slate-900 tracking-tight">Qualité &amp; Gestion des Risques</span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/90 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              Groupe SOS Seniors
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-500 hidden md:block">
+            Portail Qualité EHPAD • GED, Événements Indésirables, PAQSS &amp; Continuité d'Activité
+          </span>
+        </div>
+      </div>
+
+      <!-- Sélecteur d'établissement, Recherche & Action FEI -->
+      <div class="flex flex-wrap items-center gap-2.5 flex-1 sm:flex-initial justify-end">
+        <!-- Sélecteur Établissement -->
+        <div class="relative">
+          <select
+            id="facilityFilter"
+            aria-label="Sélectionner un établissement"
+            class="pl-3 pr-8 py-2 bg-sky-50/90 hover:bg-sky-100/70 border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition cursor-pointer"
+          >
+            <option value="ALL">Tous les établissements (3)</option>
+            <option value="EHPAD Les Tilleuls - Metz">EHPAD Les Tilleuls - Metz</option>
+            <option value="EHPAD Saint-Joseph - Paris">EHPAD Saint-Joseph - Paris</option>
+            <option value="EHPAD Le Parc - Lyon">EHPAD Le Parc - Lyon</option>
+          </select>
+        </div>
+
+        <!-- Recherche globale -->
+        <div class="relative w-full sm:w-56">
+          <input
+            type="text"
+            id="globalSearchInput"
+            placeholder="Rechercher procédure, FEI, action..."
+            class="w-full pl-3.5 pr-8 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            title="Effacer la recherche"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Bouton Export CSV -->
+        <button
+          type="button"
+          id="exportCsvBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-sky-50 text-cyan-800 border border-cyan-300 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export CSV</span>
+        </button>
+
+        <!-- Bouton Principal : Déclarer un FEI -->
+        <button
+          type="button"
+          id="openFeiModalBtn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-rose-500/25 transition cursor-pointer"
+        >
+          <span>+ Déclarer un Événement Indésirable (FEI)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre d'onglets fonctionnels -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-sky-100 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 py-2 min-w-max" role="tablist">
+        <button
+          type="button"
+          data-tab="overview"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-cyan-300"></span>
+          <span>Vue d'ensemble</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="ged"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-100/70 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+          <span>Gestion Documentaire (GED)</span>
+          <span id="badgeGedCount" class="text-[11px] font-mono px-1.5 py-0.2 rounded-md bg-cyan-100 text-cyan-800">7</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="fei"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-100/70 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Événements Indésirables (FEI)</span>
+          <span id="badgeFeiCount" class="text-[11px] font-mono px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-800">6</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="paqss"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-100/70 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Plans d'Actions (PAQSS)</span>
+          <span id="badgePaqssCount" class="text-[11px] font-mono px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-800">6</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="pra"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-100/70 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+          <span>Plans de Reprise d'Activité (PRA)</span>
+          <span id="badgePraCount" class="text-[11px] font-mono px-1.5 py-0.2 rounded-md bg-violet-100 text-violet-800">5</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Espace de travail principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : VUE D'ENSEMBLE (KPI QUALITÉ & SYNTHÈSE MULTI-MODULES)      -->
+    <!-- ===================================================================== -->
+    <section id="panel-overview" class="tab-panel space-y-6">
+      <!-- En-tête de synthèse -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            Tableau de Bord Qualité &amp; Gestion des Risques
+          </h1>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Pilotage consolidé des démarches d'amélioration continue, de la sécurité des soins et de la résilience des EHPAD.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-white/90 border border-sky-200 px-3.5 py-2 rounded-xl shadow-xs text-xs font-semibold text-indigo-800">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Référentiel HAS • Évaluation Externe &amp; Suivi Continu</span>
+        </div>
+      </div>
+
+      <!-- 4 Cartes KPI aux accents colorés variés (Cyan, Rose/Corail, Émeraude, Violet) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1 : Conformité Documentaire -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 border-t-4 border-t-cyan-500 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg">GED Qualité</span>
+            <span class="text-xs font-semibold text-emerald-600">+4,2% ce trimestre</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiGedRate" class="text-3xl font-extrabold text-slate-900">86%</span>
+            <span class="text-xs text-slate-500 font-medium">documents validés</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+            <div id="kpiGedBar" class="bg-gradient-to-r from-cyan-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 86%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 2 : FEI en cours -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 border-t-4 border-t-rose-500 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">Vigilance FEI</span>
+            <span class="text-xs font-semibold text-amber-600">Traitement sous 48h</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiFeiActive" class="text-3xl font-extrabold text-slate-900">4</span>
+            <span class="text-xs text-slate-500 font-medium">événements à traiter / analyse</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2 text-xs text-slate-600">
+            <span id="kpiFeiSevere" class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold">1 Gravité Majeure</span>
+            <span id="kpiFeiTotalLabel" class="text-slate-400">sur 6 déclarés</span>
+          </div>
+        </div>
+
+        <!-- KPI 3 : Actions PAQSS réalisées -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Avancement PAQSS</span>
+            <span class="text-xs font-semibold text-indigo-600">Objectif 90%</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiPaqssAvg" class="text-3xl font-extrabold text-slate-900">74%</span>
+            <span class="text-xs text-slate-500 font-medium">progression moyenne</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+            <div id="kpiPaqssBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 74%"></div>
+          </div>
+        </div>
+
+        <!-- KPI 4 : État des PRA -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 border-t-4 border-t-violet-500 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-700 bg-violet-50 px-2.5 py-1 rounded-lg">Continuité PRA</span>
+            <span class="text-xs font-semibold text-violet-600">Cellule prête</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiPraReady" class="text-3xl font-extrabold text-slate-900">5 / 5</span>
+            <span class="text-xs text-slate-500 font-medium">fiches réflexes à jour</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2 text-xs">
+            <span id="kpiPraAlertPill" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">1 Pré-alerte active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphiques visuels & Activité récente -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Répartition visuelle des FEI par typologie -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-sm lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Répartition des Événements Indésirables par Catégorie</h2>
+              <p class="text-xs text-slate-500">Analyse typologique des signalements déclarés sur le périmètre sélectionné</p>
+            </div>
+            <button type="button" data-jump="fei" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+              Voir tous les FEI →
+            </button>
+          </div>
+          <div id="feiCategoryChart" class="space-y-3.5">
+            <!-- Barres générées dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Répartition par axe thématique PAQSS -->
+        <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Priorités PAQSS &amp; Audits</h2>
+            <p class="text-xs text-slate-500 mb-4">Suivi des actions d'amélioration continue</p>
+            <div id="overviewPaqssList" class="space-y-3">
+              <!-- Généré dynamiquement -->
+            </div>
+          </div>
+          <button
+            type="button"
+            data-jump="paqss"
+            class="mt-5 w-full py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition cursor-pointer"
+          >
+            Piloter le Plan d'Actions PAQSS
+          </button>
+        </div>
+      </div>
+
+      <!-- Accès rapide aux PRA critiques -->
+      <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Veille Opérationnelle — Plans de Reprise d'Activité (PRA)</h2>
+            <p class="text-xs text-slate-500">Disponibilité immédiate des procédures dégradées et cellules de crise</p>
+          </div>
+          <button type="button" data-jump="pra" class="text-xs font-bold text-violet-700 hover:text-violet-900 cursor-pointer self-start sm:self-auto">
+            Ouvrir le module PRA complet →
+          </button>
+        </div>
+        <div id="overviewPraGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Cartes PRA condensées -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : GESTION DOCUMENTAIRE (GED QUALITÉ)                         -->
+    <!-- ===================================================================== -->
+    <section id="panel-ged" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Gestion Documentaire Qualité (GED)</h1>
+          <p class="text-sm text-slate-600">Procédures opérationnelles, protocoles de soins, chartes bientraitance et livrets d'accueil.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="gedStatusFilter" class="px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer">
+            <option value="ALL">Tous les statuts GED</option>
+            <option value="Validé">Validé</option>
+            <option value="En révision">En révision</option>
+            <option value="À approuver">À approuver</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead class="bg-sky-50/90 border-b border-sky-200">
+              <tr>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Code Doc</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Intitulé du Document</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Processus / Thème</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Établissement</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Version</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Révision</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Statut</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 text-right whitespace-nowrap">Consultation</th>
+              </tr>
+            </thead>
+            <tbody id="gedTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="gedEmptyState" class="hidden py-10 text-center text-sm text-slate-500">
+          Aucun document qualité ne correspond aux critères sélectionnés.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 3 : ÉVÉNEMENTS INDÉSIRABLES (FEI)                              -->
+    <!-- ===================================================================== -->
+    <section id="panel-fei" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Déclaration &amp; Suivi des Événements Indésirables (FEI)</h1>
+          <p class="text-sm text-slate-600">Signalement, cotation de gravité, analyse des causes profondes (CREX) et clôture des fiches.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="feiSeverityFilter" class="px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-rose-500 cursor-pointer">
+            <option value="ALL">Toutes les gravités</option>
+            <option value="Mineure">Mineure</option>
+            <option value="Modérée">Modérée</option>
+            <option value="Majeure">Majeure</option>
+          </select>
+          <button
+            type="button"
+            id="openFeiModalBtnSecondary"
+            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            + Nouvelle Fiche FEI
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sky-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead class="bg-sky-50/90 border-b border-sky-200">
+              <tr>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Réf. FEI</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Typologie</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Description de l'événement</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Établissement</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Déclarant</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Date</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Gravité</th>
+                <th class="py-3.5 px-4 text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Statut</th>
+              </tr>
+            </thead>
+            <tbody id="feiTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="feiEmptyState" class="hidden py-10 text-center text-sm text-slate-500">
+          Aucun événement indésirable ne correspond aux critères sélectionnés.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 4 : PLANS D'ACTIONS (PAQSS)                                    -->
+    <!-- ===================================================================== -->
+    <section id="panel-paqss" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Plan d'Amélioration de la Qualité et de la Sécurité des Soins (PAQSS)</h1>
+          <p class="text-sm text-slate-600">Pilotage des actions correctives et préventives issues des évaluations HAS, audits internes et CREX.</p>
+        </div>
+        <select id="paqssStatusFilter" class="px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer self-start sm:self-auto">
+          <option value="ALL">Tous les états</option>
+          <option value="En cours">En cours</option>
+          <option value="Planifiée">Planifiée</option>
+          <option value="Soldée">Soldée</option>
+        </select>
+      </div>
+
+      <div id="paqssGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cartes d'actions PAQSS générées dynamiquement -->
+      </div>
+      <div id="paqssEmptyState" class="hidden bg-white rounded-2xl border border-sky-200 py-10 text-center text-sm text-slate-500">
+        Aucune action PAQSS ne correspond aux filtres actifs.
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 5 : PLANS DE REPRISE D'ACTIVITÉ (PRA)                          -->
+    <!-- ===================================================================== -->
+    <section id="panel-pra" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Plans de Reprise d'Activité (PRA) &amp; Gestion de Crise</h1>
+          <p class="text-sm text-slate-600">Fiches réflexes opérationnelles, délais maximaux d'interruption (RTO) et déclenchement de cellule de crise.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-violet-100/90 border border-violet-200 text-violet-900 px-3.5 py-2 rounded-xl text-xs font-bold">
+          <span>Astreinte Direction Groupe SOS Seniors : 24h/24 • 7j/7</span>
+        </div>
+      </div>
+
+      <div id="praGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cartes PRA générées dynamiquement -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast de confirmation non-bloquant -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-indigo-400/40"
+  >
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Opération enregistrée.</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 1 : DÉCLARATION D'UN ÉVÉNEMENT INDÉSIRABLE (FEI)                 -->
+  <!-- ======================================================================= -->
+  <div id="feiModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white border border-sky-200 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Signalement Qualité &amp; Vigilance</span>
+          <h2 class="text-lg font-extrabold text-slate-900">Déclarer un Événement Indésirable (FEI)</h2>
+        </div>
+        <button type="button" id="closeFeiModalX" class="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1 text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="feiForm" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="feiFacility" class="block text-xs font-bold text-slate-700 mb-1">Établissement concerné</label>
+            <select id="feiFacility" class="w-full px-3 py-2 bg-sky-50/60 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="EHPAD Les Tilleuls - Metz">EHPAD Les Tilleuls - Metz</option>
+              <option value="EHPAD Saint-Joseph - Paris">EHPAD Saint-Joseph - Paris</option>
+              <option value="EHPAD Le Parc - Lyon">EHPAD Le Parc - Lyon</option>
+            </select>
+          </div>
+          <div>
+            <label for="feiType" class="block text-xs font-bold text-slate-700 mb-1">Catégorie d'événement</label>
+            <select id="feiType" class="w-full px-3 py-2 bg-sky-50/60 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="Chute résident">Chute résident</option>
+              <option value="Erreur médicamenteuse">Erreur médicamenteuse</option>
+              <option value="Fugue / Errance">Fugue / Errance</option>
+              <option value="Panne équipement">Panne équipement</option>
+              <option value="Infection associée aux soins">Infection associée aux soins</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="feiSeverity" class="block text-xs font-bold text-slate-700 mb-1">Cotation de gravité</label>
+            <select id="feiSeverity" class="w-full px-3 py-2 bg-sky-50/60 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="Mineure">Mineure (Sans conséquence clinique)</option>
+              <option value="Modérée" selected>Modérée (Surveillance renforcée)</option>
+              <option value="Majeure">Majeure (Prise en charge médicale urgente)</option>
+            </select>
+          </div>
+          <div>
+            <label for="feiReporter" class="block text-xs font-bold text-slate-700 mb-1">Déclarant (Fonction / Nom)</label>
+            <input
+              type="text"
+              id="feiReporter"
+              required
+              placeholder="ex. M. Laurent (IDE)"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="feiDescription" class="block text-xs font-bold text-slate-700 mb-1">Circonstances &amp; Mesures immédiates prises</label>
+          <textarea
+            id="feiDescription"
+            rows="3"
+            required
+            placeholder="Décrivez factuellement l'événement observé et les premières actions mises en œuvre..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            id="closeFeiModalBtn"
+            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold cursor-pointer"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white rounded-xl text-sm font-bold shadow-md cursor-pointer"
+          >
+            Enregistrer la fiche FEI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 2 : APERÇU RAPIDE D'UN DOCUMENT GED QUALITÉ                      -->
+  <!-- ======================================================================= -->
+  <div id="docModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white border border-sky-200 rounded-2xl w-full max-w-xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="docModalCode" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-cyan-100 text-cyan-800">PRO-SOI-014</span>
+            <span id="docModalVersion" class="font-mono text-xs font-semibold text-slate-500">v4.2</span>
+            <span id="docModalStatus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Validé</span>
+          </div>
+          <h2 id="docModalTitle" class="text-lg font-extrabold text-slate-900 mt-1.5">Protocole de prévention et prise en charge des chutes</h2>
+          <p id="docModalMeta" class="text-xs text-slate-500 mt-0.5">Processus Soins &amp; Accompagnement • Révisé le 14/10/2026</p>
+        </div>
+        <button type="button" id="closeDocModalBtn" class="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1 text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl p-4 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Synthèse opérationnelle &amp; Points clés</div>
+        <p id="docModalSummary">Contenu du document qualité.</p>
+        <div class="pt-2 border-t border-sky-200/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span id="docModalAuthor">Rédacteur : Direction Qualité Groupe SOS Seniors</span>
+          <span id="docModalFacility">Périmètre : Tous établissements</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 mt-5">
+        <button
+          type="button"
+          id="approveDocBtn"
+          class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Valider la diffusion
+        </button>
+        <button
+          type="button"
+          id="closeDocModalFooterBtn"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"
+        >
+          Fermer l'aperçu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 3 : FICHE RÉFLEXE PRA & CELLULE DE CRISE                         -->
+  <!-- ======================================================================= -->
+  <div id="praModalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white border border-violet-200 rounded-2xl w-full max-w-xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="praModalCode" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-violet-100 text-violet-800">PRA-01</span>
+            <span id="praModalRto" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800">RTO : 2 heures</span>
+          </div>
+          <h2 id="praModalTitle" class="text-lg font-extrabold text-slate-900 mt-1.5">Coupure Électrique Prolongée</h2>
+          <p id="praModalLead" class="text-xs text-slate-500 mt-0.5">Pilote cellule de crise : Responsable Technique &amp; Direction</p>
+        </div>
+        <button type="button" id="closePraModalBtn" class="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-2.5 py-1 text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="bg-violet-50/70 border border-violet-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-violet-800 mb-1.5">Actions réflexes immédiates (0 à 30 min)</div>
+          <ul id="praModalSteps" class="list-disc list-inside space-y-1 text-slate-700 text-xs sm:text-sm"></ul>
+        </div>
+        <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3.5 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-700">Dernier exercice de continuité réalisé :</span>
+          <span id="praModalLastDrill" class="font-mono font-bold text-indigo-700">18/09/2026</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 mt-5">
+        <button
+          type="button"
+          id="togglePraAlertBtn"
+          class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Basculer état d'alerte
+        </button>
+        <button
+          type="button"
+          id="closePraModalFooterBtn"
+          class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"
+        >
+          Fermer la fiche PRA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DONNÉES MÉTIER BLUEKANGO — GROUPE SOS SENIORS
+    // =========================================================================
+
+    const gedDocuments = [
+      {
+        id: "PRO-SOI-014",
+        title: "Protocole de prévention et prise en charge des chutes",
+        category: "Soins & Accompagnement",
+        facility: "EHPAD Les Tilleuls - Metz",
+        version: "v4.2",
+        revisionDate: "14/10/2026",
+        status: "Validé",
+        author: "Dr. Claire Fontaine & Cadre de Santé",
+        summary: "Définit l'évaluation systématique du risque de chute à l'admission (grille de Tinetti), l'aménagement sécurisé des chambres, la conduite à tenir immédiate après chute et la traçabilité dans le dossier de soins."
+      },
+      {
+        id: "PRO-MED-008",
+        title: "Sécurisation du circuit du médicament et piluliers",
+        category: "Prise en charge médicamenteuse",
+        facility: "EHPAD Saint-Joseph - Paris",
+        version: "v5.0",
+        revisionDate: "02/11/2026",
+        status: "Validé",
+        author: "Pharmacien Référent & IDE Coordinatrice",
+        summary: "Encadre la prescription informatisée, le double contrôle lors de la préparation des piluliers hebdomadaires, la gestion des médicaments à risque (anticoagulants, insulines) et l'administration sécurisée."
+      },
+      {
+        id: "CHR-BIE-001",
+        title: "Charte de la bientraitance et droits des résidents",
+        category: "Droits & Éthique",
+        facility: "EHPAD Le Parc - Lyon",
+        version: "v3.1",
+        revisionDate: "22/09/2026",
+        status: "Validé",
+        author: "Commission Éthique Groupe SOS Seniors",
+        summary: "Rappelle les engagements fondamentaux du Groupe SOS Seniors : respect de l'intimité, recueil du consentement éclairé, liberté d'aller et venir et prévention de toute forme de maltraitance."
+      },
+      {
+        id: "PRO-HYG-021",
+        title: "Conduite à tenir devant un épisode d'infections respiratoires aiguës",
+        category: "Hygiène & Prévention",
+        facility: "EHPAD Les Tilleuls - Metz",
+        version: "v2.4",
+        revisionDate: "28/11/2026",
+        status: "À approuver",
+        author: "Équipe Opérationnelle d'Hygiène (EOH)",
+        summary: "Précise les précautions complémentaires gouttelettes et contact, le bio-nettoyage renforcé des zones communes, le dépistage ciblé et le signalement rapide à l'ARS."
+      },
+      {
+        id: "LIV-ACC-003",
+        title: "Livret d'accueil du résident et de son entourage",
+        category: "Accueil & Admission",
+        facility: "EHPAD Saint-Joseph - Paris",
+        version: "v6.0",
+        revisionDate: "19/11/2026",
+        status: "En révision",
+        author: "Direction d'Établissement & CVS",
+        summary: "Présente l'organisation quotidienne de la résidence, le rôle du Conseil de la Vie Sociale (CVS), les prestations hôtelières, l'animation et les modalités d'expression des réclamations."
+      },
+      {
+        id: "PRO-NUT-011",
+        title: "Dépistage de la dénutrition et adaptation des textures",
+        category: "Restauration & Nutrition",
+        facility: "EHPAD Le Parc - Lyon",
+        version: "v3.5",
+        revisionDate: "09/10/2026",
+        status: "Validé",
+        author: "Diététicienne & Chef de Cuisine",
+        summary: "Organise la pesée mensuelle obligatoire, le calcul de l'IMC, l'enrichissement nutritionnel des repas et la coordination soignants-cuisine pour les textures modifiées (IDDSI)."
+      },
+      {
+        id: "PRO-SEC-019",
+        title: "Procédure de recherche en cas de sortie inopinée (Errance)",
+        category: "Sécurité des personnes",
+        facility: "EHPAD Les Tilleuls - Metz",
+        version: "v2.8",
+        revisionDate: "05/12/2026",
+        status: "Validé",
+        author: "Cadre de Santé & Responsable Sécurité",
+        summary: "Décrit les périmètres de recherche immédiate interne et externe, la vérification des dispositifs anti-fugue, l'alerte de la direction et l'information des proches et forces de l'ordre."
+      }
+    ];
+
+    const feiRecords = [
+      {
+        id: "FEI-2026-142",
+        type: "Chute résident",
+        description: "Chute mécanique sans témoin dans la chambre lors du lever nocturne. Examen médical rassurant, absence de traumatisme crânien.",
+        facility: "EHPAD Les Tilleuls - Metz",
+        reporter: "S. Mercier (IDE Nuit)",
+        date: "07/12/2026",
+        severity: "Modérée",
+        status: "En cours d'analyse"
+      },
+      {
+        id: "FEI-2026-141",
+        type: "Erreur médicamenteuse",
+        description: "Décalage d'horaire d'administration d'un traitement antihypertenseur du matin constaté lors du pointage de midi. Surveillance tensionnelle normale.",
+        facility: "EHPAD Saint-Joseph - Paris",
+        reporter: "N. Benali (IDE)",
+        date: "05/12/2026",
+        severity: "Mineure",
+        status: "Clôturée"
+      },
+      {
+        id: "FEI-2026-140",
+        type: "Panne équipement",
+        description: "Dysfonctionnement du rail de transfert plafonnier en chambre 208. Mise hors service immédiate et utilisation d'un lève-personne mobile.",
+        facility: "EHPAD Le Parc - Lyon",
+        reporter: "T. Moreau (AS)",
+        date: "03/12/2026",
+        severity: "Modérée",
+        status: "Action lancée"
+      },
+      {
+        id: "FEI-2026-139",
+        type: "Infection associée aux soins",
+        description: "Apparition de 3 cas groupés de gastro-entérite aiguë au sein de l'unité protégée. Isolement en chambre et renforcement du bio-nettoyage.",
+        facility: "EHPAD Les Tilleuls - Metz",
+        reporter: "Dr. C. Fontaine",
+        date: "01/12/2026",
+        severity: "Majeure",
+        status: "En cours d'analyse"
+      },
+      {
+        id: "FEI-2026-138",
+        type: "Fugue / Errance",
+        description: "Sortie d'un résident désorienté dans le jardin clos suite au blocage temporaire d'un portillon. Raccompagné calmement en 6 minutes.",
+        facility: "EHPAD Saint-Joseph - Paris",
+        reporter: "L. Dupuis (Animateur)",
+        date: "28/11/2026",
+        severity: "Modérée",
+        status: "Clôturée"
+      },
+      {
+        id: "FEI-2026-137",
+        type: "Chute résident",
+        description: "Glissade légère dans la salle d'eau avant la toilette. Aucune douleur ni lésion cutanée relevée par l'équipe soignante.",
+        facility: "EHPAD Le Parc - Lyon",
+        reporter: "C. Garnier (AS)",
+        date: "25/11/2026",
+        severity: "Mineure",
+        status: "En cours d'analyse"
+      }
+    ];
+
+    const paqssActions = [
+      {
+        id: "ACT-089",
+        title: "Déployer les chemins lumineux nocturnes dans toutes les chambres à risque de chute",
+        source: "Évaluation HAS • Critère 2.3.4",
+        facility: "EHPAD Les Tilleuls - Metz",
+        owner: "R. Lefèvre (Resp. Technique)",
+        deadline: "20/12/2026",
+        progress: 85,
+        status: "En cours",
+        accent: "cyan"
+      },
+      {
+        id: "ACT-090",
+        title: "Réaliser un audit flash sur la double vérification des piluliers hebdomadaires",
+        source: "CREX Médicament",
+        facility: "EHPAD Saint-Joseph - Paris",
+        owner: "M. Girard (IDEC)",
+        deadline: "15/12/2026",
+        progress: 100,
+        status: "Soldée",
+        accent: "emerald"
+      },
+      {
+        id: "ACT-091",
+        title: "Former 100% des nouveaux arrivants aux gestes de bientraitance et prévention de l'agitation",
+        source: "Plan Qualité Groupe SOS",
+        facility: "EHPAD Le Parc - Lyon",
+        owner: "A. Rousseau (Direction)",
+        deadline: "30/01/2027",
+        progress: 60,
+        status: "En cours",
+        accent: "indigo"
+      },
+      {
+        id: "ACT-092",
+        title: "Actualiser les fiches individuelles d'enrichissement nutritionnel en liaison cuisine-soins",
+        source: "Audit Restauration",
+        facility: "EHPAD Les Tilleuls - Metz",
+        owner: "E. Blanc (Diététicienne)",
+        deadline: "12/01/2027",
+        progress: 75,
+        status: "En cours",
+        accent: "amber"
+      },
+      {
+        id: "ACT-093",
+        title: "Contrôler l'ensemble des ferme-portes et contrôles d'accès de l'unité protégée",
+        source: "Suite FEI-2026-138",
+        facility: "EHPAD Saint-Joseph - Paris",
+        owner: "K. Mansouri (Maintenance)",
+        deadline: "18/12/2026",
+        progress: 90,
+        status: "En cours",
+        accent: "rose"
+      },
+      {
+        id: "ACT-094",
+        title: "Organiser la réunion trimestrielle du Conseil de la Vie Sociale (CVS) avec bilan qualité",
+        source: "Projet d'Établissement",
+        facility: "EHPAD Le Parc - Lyon",
+        owner: "A. Rousseau (Direction)",
+        deadline: "15/02/2027",
+        progress: 35,
+        status: "Planifiée",
+        accent: "violet"
+      }
+    ];
+
+    const praPlans = [
+      {
+        id: "PRA-01",
+        title: "Coupure Électrique Prolongée",
+        riskLevel: "Normal",
+        rto: "2 heures",
+        lead: "Responsable Technique & Direction",
+        lastDrill: "18/09/2026",
+        summary: "Basculement sur groupe électrogène de secours, priorisation des concentrateurs d'oxygène, matelas à air et chambres froides.",
+        steps: [
+          "Vérifier le démarrage automatique du groupe électrogène sous 30 secondes.",
+          "Recenser immédiatement les résidents sous oxygénothérapie ou alimentation entérale.",
+          "Basculer les équipements vitaux sur les prises secourues identifiées.",
+          "Contacter le fournisseur d'énergie et activer l'astreinte technique Groupe SOS."
+        ]
+      },
+      {
+        id: "PRA-02",
+        title: "Plan Bleu — Canicule / Grand Froid",
+        riskLevel: "Normal",
+        rto: "1 heure",
+        lead: "Médecin Coordonnateur & IDEC",
+        lastDrill: "04/06/2026",
+        summary: "Activation des pièces rafraîchies, traçabilité renforcée de l'hydratation (feuille de suivi 4x/j) et adaptation des menus.",
+        steps: [
+          "Relever la température des salles communes et chambres exposées toutes les 3 heures.",
+          "Mettre en œuvre le protocole d'hydratation systématique et brumisation.",
+          "Réviser les ordonnances à risque (diurétiques, neuroleptiques) avec le médecin coordonnateur.",
+          "Mobiliser les renforts soignants prévus dans le fichier d'astreinte."
+        ]
+      },
+      {
+        id: "PRA-03",
+        title: "Épidémie Grippe / Covid-19 / GEA",
+        riskLevel: "Pré-alerte",
+        rto: "4 heures",
+        lead: "IDEC & Équipe Opérationnelle d'Hygiène",
+        lastDrill: "12/11/2026",
+        summary: "Sectorisation des unités touchées, dotation d'urgence en EPI, suspension ciblée des activités collectives et information des familles.",
+        steps: [
+          "Isoler les résidents symptomatiques en chambre et déployer les chariots EPI dédiés.",
+          "Réaliser les tests diagnostiques rapides et transmettre le bilan à l'ARS.",
+          "Organiser la marche en avant du linge contaminé et des déchets DASRI.",
+          "Informer les proches et adapter les modalités de visite en sécurité."
+        ]
+      },
+      {
+        id: "PRA-04",
+        title: "Cyberattaque / Indisponibilité SI & Dossier Soins",
+        riskLevel: "Normal",
+        rto: "4 heures",
+        lead: "DSI Groupe SOS & Direction",
+        lastDrill: "22/10/2026",
+        summary: "Passage en mode dégradé papier (classeurs de secours piluliers et transmissions), déconnexion préventive du réseau local.",
+        steps: [
+          "Isoler les postes suspects et alerter immédiatement la cellule cyber DSI Groupe SOS.",
+          "Ouvrir l'armoire de continuité contenant les éditions papier récentes des plans de soins.",
+          "Tracer les administrations médicamenteuses et constantes sur fiches papier horodatées.",
+          "Planifier la ressaisie contrôlée dès le feu vert de la DSI."
+        ]
+      },
+      {
+        id: "PRA-05",
+        title: "Rupture d'Approvisionnement (Restauration / Pharmacie)",
+        riskLevel: "Normal",
+        rto: "6 heures",
+        lead: "Chef de Cuisine & Pharmacien Référent",
+        lastDrill: "15/05/2026",
+        summary: "Mobilisation des stocks tampons de 72h (eau, rations déshydratées, solutés et traitements critiques) et entraide inter-établissements.",
+        steps: [
+          "Inventorier le stock tampon d'urgence (72h d'autonomie alimentaire et hydrique).",
+          "Solliciter les établissements voisins du réseau Groupe SOS Seniors pour dépannage.",
+          "Prioriser les approvisionnements en médicaments vitaux auprès de la pharmacie d'astreinte.",
+          "Adapter les menus en liaison froide ou rations de sécurité."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ÉTAT DE L'INTERFACE & RÉFÉRENCES DOM
+    // =========================================================================
+
+    let activeTab = "overview";
+    let selectedDocId = null;
+    let selectedPraId = null;
+    let toastTimeout = null;
+
+    const facilityFilter = document.getElementById("facilityFilter");
+    const globalSearchInput = document.getElementById("globalSearchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const gedStatusFilter = document.getElementById("gedStatusFilter");
+    const feiSeverityFilter = document.getElementById("feiSeverityFilter");
+    const paqssStatusFilter = document.getElementById("paqssStatusFilter");
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3200);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Filtrage commun par établissement & recherche globale
+    function matchesGlobalFilters(item, searchableFields) {
+      const facility = facilityFilter.value;
+      const query = globalSearchInput.value.trim().toLowerCase();
+
+      const facilityMatch = facility === "ALL" || !item.facility || item.facility === facility;
+      if (!facilityMatch) return false;
+
+      if (!query) return true;
+      return searchableFields.some(field => String(field || "").toLowerCase().includes(query));
+    }
+
+    // =========================================================================
+    // RENDU DES ONGLETS & DONNÉES
+    // =========================================================================
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== `panel-${tabName}`);
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm cursor-pointer";
+        } else {
+          btn.className = "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-100/70 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer";
+        }
+      });
+    }
+
+    function renderOverview(filteredGed, filteredFei, filteredPaqss) {
+      // KPI GED
+      const validDocs = filteredGed.filter(d => d.status === "Validé").length;
+      const gedRate = filteredGed.length > 0 ? Math.round((validDocs / filteredGed.length) * 100) : 100;
+      document.getElementById("kpiGedRate").textContent = `${gedRate}%`;
+      document.getElementById("kpiGedBar").style.width = `${gedRate}%`;
+
+      // KPI FEI
+      const activeFei = filteredFei.filter(f => f.status !== "Clôturée").length;
+      const severeFei = filteredFei.filter(f => f.severity === "Majeure").length;
+      document.getElementById("kpiFeiActive").textContent = activeFei;
+      document.getElementById("kpiFeiSevere").textContent = `${severeFei} Gravité Majeure`;
+      document.getElementById("kpiFeiTotalLabel").textContent = `sur ${filteredFei.length} déclarés`;
+
+      // KPI PAQSS
+      const avgProgress = filteredPaqss.length > 0
+        ? Math.round(filteredPaqss.reduce((acc, a) => acc + a.progress, 0) / filteredPaqss.length)
+        : 0;
+      document.getElementById("kpiPaqssAvg").textContent = `${avgProgress}%`;
+      document.getElementById("kpiPaqssBar").style.width = `${avgProgress}%`;
+
+      // KPI PRA
+      const alertsCount = praPlans.filter(p => p.riskLevel === "Pré-alerte" || p.riskLevel === "Activé").length;
+      document.getElementById("kpiPraReady").textContent = `${praPlans.length} / ${praPlans.length}`;
+      const praPill = document.getElementById("kpiPraAlertPill");
+      if (alertsCount > 0) {
+        praPill.textContent = `${alertsCount} Pré-alerte / Crise active`;
+        praPill.className = "px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold";
+      } else {
+        praPill.textContent = "Veille nominale (0 alerte)";
+        praPill.className = "px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold";
+      }
+
+      // Graphique en barres FEI par catégorie
+      const categories = [
+        { name: "Chute résident", color: "from-rose-500 to-pink-500", badge: "bg-rose-100 text-rose-800" },
+        { name: "Erreur médicamenteuse", color: "from-amber-500 to-orange-500", badge: "bg-amber-100 text-amber-800" },
+        { name: "Infection associée aux soins", color: "from-violet-500 to-indigo-500", badge: "bg-violet-100 text-violet-800" },
+        { name: "Fugue / Errance", color: "from-cyan-500 to-sky-500", badge: "bg-cyan-100 text-cyan-800" },
+        { name: "Panne équipement", color: "from-emerald-500 to-teal-500", badge: "bg-emerald-100 text-emerald-800" }
+      ];
+
+      const totalFei = Math.max(filteredFei.length, 1);
+      document.getElementById("feiCategoryChart").innerHTML = categories.map(cat => {
+        const count = filteredFei.filter(f => f.type === cat.name).length;
+        const pct = Math.round((count / totalFei) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">${escapeHtml(cat.name)}</span>
+              <span class="font-mono font-bold px-2 py-0.5 rounded ${cat.badge}">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-gradient-to-r ${cat.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Liste synthétique PAQSS dans la vue d'ensemble
+      const topActions = filteredPaqss.slice(0, 3);
+      document.getElementById("overviewPaqssList").innerHTML = topActions.length > 0
+        ? topActions.map(act => `
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <span class="font-mono font-bold text-indigo-700">${escapeHtml(act.id)}</span>
+                <span class="font-bold text-emerald-700">${act.progress}%</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 line-clamp-2">${escapeHtml(act.title)}</p>
+              <div class="w-full bg-white h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: ${act.progress}%"></div>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500">Aucune action sur cet établissement.</p>`;
+
+      // Grille condensée PRA
+      document.getElementById("overviewPraGrid").innerHTML = praPlans.map(pra => {
+        const isAlert = pra.riskLevel !== "Normal";
+        const badgeStyle = isAlert
+          ? "bg-amber-100 text-amber-800 border-amber-200"
+          : "bg-emerald-100 text-emerald-800 border-emerald-200";
+        return `
+          <div data-pra-id="${escapeHtml(pra.id)}" class="p-3.5 rounded-xl border ${isAlert ? 'border-amber-300 bg-amber-50/50' : 'border-sky-200/80 bg-sky-50/40'} hover:shadow-sm transition cursor-pointer">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="font-mono text-[11px] font-bold text-violet-700">${escapeHtml(pra.id)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeStyle}">${escapeHtml(pra.riskLevel)}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 line-clamp-2">${escapeHtml(pra.title)}</div>
+            <div class="text-[11px] font-mono text-slate-500 mt-1.5">RTO : ${escapeHtml(pra.rto)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGed(filteredGed) {
+      const statusVal = gedStatusFilter.value;
+      const list = filteredGed.filter(doc => statusVal === "ALL" || doc.status === statusVal);
+      const tbody = document.getElementById("gedTableBody");
+      const empty = document.getElementById("gedEmptyState");
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = list.map(doc => {
+        let statusClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+        if (doc.status === "En révision") statusClass = "bg-amber-100 text-amber-800 border-amber-200";
+        if (doc.status === "À approuver") statusClass = "bg-violet-100 text-violet-800 border-violet-200";
+
+        return `
+          <tr class="hover:bg-sky-50/70 transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs font-bold text-cyan-800 whitespace-nowrap">${escapeHtml(doc.id)}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(doc.title)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">${escapeHtml(doc.category)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(doc.facility)}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(doc.version)}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(doc.revisionDate)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${statusClass}">${escapeHtml(doc.status)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" data-doc-id="${escapeHtml(doc.id)}" class="open-doc-btn px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer">
+                Consulter
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderFei(filteredFei) {
+      const sevVal = feiSeverityFilter.value;
+      const list = filteredFei.filter(item => sevVal === "ALL" || item.severity === sevVal);
+      const tbody = document.getElementById("feiTableBody");
+      const empty = document.getElementById("feiEmptyState");
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = list.map(fei => {
+        let sevBadge = "bg-sky-100 text-sky-800";
+        if (fei.severity === "Modérée") sevBadge = "bg-amber-100 text-amber-800";
+        if (fei.severity === "Majeure") sevBadge = "bg-rose-100 text-rose-800";
+
+        let stBadge = "bg-indigo-100 text-indigo-800";
+        if (fei.status === "Clôturée") stBadge = "bg-emerald-100 text-emerald-800";
+        if (fei.status === "Action lancée") stBadge = "bg-violet-100 text-violet-800";
+
+        return `
+          <tr class="hover:bg-sky-50/70 transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs font-bold text-rose-700 whitespace-nowrap">${escapeHtml(fei.id)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">${escapeHtml(fei.type)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs sm:text-sm text-slate-700 max-w-md">${escapeHtml(fei.description)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(fei.facility)}</td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(fei.reporter)}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(fei.date)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sevBadge}">${escapeHtml(fei.severity)}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <button
+                type="button"
+                data-fei-id="${escapeHtml(fei.id)}"
+                title="Cliquer pour faire évoluer le statut"
+                class="cycle-fei-btn text-xs font-bold px-2.5 py-1 rounded-full ${stBadge} hover:opacity-80 transition cursor-pointer"
+              >
+                ${escapeHtml(fei.status)}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPaqss(filteredPaqss) {
+      const stVal = paqssStatusFilter.value;
+      const list = filteredPaqss.filter(act => stVal === "ALL" || act.status === stVal);
+      const grid = document.getElementById("paqssGrid");
+      const empty = document.getElementById("paqssEmptyState");
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const accentColors = {
+        cyan: "border-l-cyan-500 bg-cyan-50 text-cyan-800",
+        emerald: "border-l-emerald-500 bg-emerald-50 text-emerald-800",
+        indigo: "border-l-indigo-500 bg-indigo-50 text-indigo-800",
+        amber: "border-l-amber-500 bg-amber-50 text-amber-800",
+        rose: "border-l-rose-500 bg-rose-50 text-rose-800",
+        violet: "border-l-violet-500 bg-violet-50 text-violet-800"
+      };
+
+      grid.innerHTML = list.map(act => {
+        const styleParts = (accentColors[act.accent] || accentColors.indigo).split(" ");
+        const borderClass = styleParts[0];
+        const pillClass = `${styleParts[1]} ${styleParts[2]}`;
+
+        const statusBadge = act.status === "Soldée"
+          ? "bg-emerald-100 text-emerald-800"
+          : act.status === "En cours"
+            ? "bg-sky-100 text-sky-800"
+            : "bg-amber-100 text-amber-800";
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-sky-200/80 border-l-4 ${borderClass} shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${pillClass}">${escapeHtml(act.id)}</span>
+                  <span class="text-xs font-semibold text-slate-500">${escapeHtml(act.source)}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${escapeHtml(act.status)}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(act.title)}</h3>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(act.facility)} • Pilote : <strong class="text-slate-700">${escapeHtml(act.owner)}</strong></p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-slate-600">Échéance : <span class="font-mono">${escapeHtml(act.deadline)}</span></span>
+                <span class="font-mono font-bold text-indigo-700">${act.progress}%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${act.progress}%"></div>
+              </div>
+              <div class="mt-3 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  data-paqss-id="${escapeHtml(act.id)}"
+                  class="advance-paqss-btn px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition cursor-pointer"
+                >
+                  ${act.status === "Soldée" ? "Réouvrir l'action" : "+25% Avancement"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPra() {
+      const grid = document.getElementById("praGrid");
+      const query = globalSearchInput.value.trim().toLowerCase();
+
+      const filteredPra = praPlans.filter(p =>
+        !query ||
+        p.id.toLowerCase().includes(query) ||
+        p.title.toLowerCase().includes(query) ||
+        p.lead.toLowerCase().includes(query) ||
+        p.summary.toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = filteredPra.map(pra => {
+        const isAlert = pra.riskLevel !== "Normal";
+        const headerAccent = isAlert
+          ? "border-t-4 border-t-amber-500 bg-amber-50/30"
+          : "border-t-4 border-t-violet-500 bg-white";
+        const badgeStyle = isAlert
+          ? "bg-amber-100 text-amber-800 border-amber-300"
+          : "bg-emerald-100 text-emerald-800 border-emerald-200";
+
+        return `
+          <div class="rounded-2xl p-5 border border-sky-200/80 ${headerAccent} shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-violet-100 text-violet-800">${escapeHtml(pra.id)}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${escapeHtml(pra.riskLevel)}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(pra.title)}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(pra.summary)}</p>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">Délai maximal (RTO) :</span>
+                <span class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${escapeHtml(pra.rto)}</span>
+              </div>
+              <div class="text-xs text-slate-600">
+                Cellule de crise : <strong class="text-slate-800">${escapeHtml(pra.lead)}</strong>
+              </div>
+              <button
+                type="button"
+                data-pra-id="${escapeHtml(pra.id)}"
+                class="open-pra-btn w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                Ouvrir la fiche réflexe &amp; cellule de crise
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Rafraîchit tous les modules et compteurs de badges
+    function refreshAll() {
+      const query = globalSearchInput.value.trim();
+      clearSearchBtn.classList.toggle("hidden", query.length === 0);
+
+      const filteredGed = gedDocuments.filter(d =>
+        matchesGlobalFilters(d, [d.id, d.title, d.category, d.facility, d.status, d.author])
+      );
+      const filteredFei = feiRecords.filter(f =>
+        matchesGlobalFilters(f, [f.id, f.type, f.description, f.facility, f.reporter, f.severity, f.status])
+      );
+      const filteredPaqss = paqssActions.filter(a =>
+        matchesGlobalFilters(a, [a.id, a.title, a.source, a.facility, a.owner, a.status])
+      );
+
+      document.getElementById("badgeGedCount").textContent = filteredGed.length;
+      document.getElementById("badgeFeiCount").textContent = filteredFei.length;
+      document.getElementById("badgePaqssCount").textContent = filteredPaqss.length;
+      document.getElementById("badgePraCount").textContent = praPlans.length;
+
+      renderOverview(filteredGed, filteredFei, filteredPaqss);
+      renderGed(filteredGed);
+      renderFei(filteredFei);
+      renderPaqss(filteredPaqss);
+      renderPra();
+    }
+
+    // =========================================================================
+    // ÉVÉNEMENTS & INTERACTIONS
+    // =========================================================================
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.jump));
+    });
+
+    facilityFilter.addEventListener("change", refreshAll);
+    globalSearchInput.addEventListener("input", refreshAll);
+    clearSearchBtn.addEventListener("click", () => {
+      globalSearchInput.value = "";
+      refreshAll();
+      globalSearchInput.focus();
+    });
+
+    gedStatusFilter.addEventListener("change", refreshAll);
+    feiSeverityFilter.addEventListener("change", refreshAll);
+    paqssStatusFilter.addEventListener("change", refreshAll);
+
+    // Modale Déclaration FEI
+    const feiModalBackdrop = document.getElementById("feiModalBackdrop");
+    function openFeiModal() {
+      if (facilityFilter.value !== "ALL") {
+        document.getElementById("feiFacility").value = facilityFilter.value;
+      }
+      feiModalBackdrop.classList.remove("hidden");
+      feiModalBackdrop.classList.add("flex");
+      document.getElementById("feiReporter").focus();
+    }
+    function closeFeiModal() {
+      feiModalBackdrop.classList.add("hidden");
+      feiModalBackdrop.classList.remove("flex");
+    }
+
+    document.getElementById("openFeiModalBtn").addEventListener("click", openFeiModal);
+    document.getElementById("openFeiModalBtnSecondary").addEventListener("click", openFeiModal);
+    document.getElementById("closeFeiModalX").addEventListener("click", closeFeiModal);
+    document.getElementById("closeFeiModalBtn").addEventListener("click", closeFeiModal);
+    feiModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === feiModalBackdrop) closeFeiModal();
+    });
+
+    document.getElementById("feiForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nextNum = 143 + feiRecords.length - 6;
+      const newId = `FEI-2026-${nextNum}`;
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+
+      feiRecords.unshift({
+        id: newId,
+        type: document.getElementById("feiType").value,
+        description: document.getElementById("feiDescription").value.trim(),
+        facility: document.getElementById("feiFacility").value,
+        reporter: document.getElementById("feiReporter").value.trim(),
+        date: dateStr,
+        severity: document.getElementById("feiSeverity").value,
+        status: "En cours d'analyse"
+      });
+
+      e.target.reset();
+      closeFeiModal();
+      switchTab("fei");
+      refreshAll();
+      showToast(`Fiche ${newId} enregistrée et transmise à la cellule Qualité.`);
+    });
+
+    // Cycle rapide du statut d'un FEI au clic
+    document.getElementById("feiTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cycle-fei-btn");
+      if (!btn) return;
+      const fei = feiRecords.find(f => f.id === btn.dataset.feiId);
+      if (!fei) return;
+
+      const order = ["En cours d'analyse", "Action lancée", "Clôturée"];
+      const nextIdx = (order.indexOf(fei.status) + 1) % order.length;
+      fei.status = order[nextIdx];
+      refreshAll();
+      showToast(`Statut de ${fei.id} mis à jour : ${fei.status}.`);
+    });
+
+    // Progression d'une action PAQSS
+    document.getElementById("paqssGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".advance-paqss-btn");
+      if (!btn) return;
+      const act = paqssActions.find(a => a.id === btn.dataset.paqssId);
+      if (!act) return;
+
+      if (act.status === "Soldée") {
+        act.progress = 50;
+        act.status = "En cours";
+      } else {
+        act.progress = Math.min(100, act.progress + 25);
+        act.status = act.progress === 100 ? "Soldée" : "En cours";
+      }
+      refreshAll();
+      showToast(`Action ${act.id} mise à jour (${act.progress}% — ${act.status}).`);
+    });
+
+    // Aperçu document GED
+    const docModalBackdrop = document.getElementById("docModalBackdrop");
+    function openDocModal(docId) {
+      const doc = gedDocuments.find(d => d.id === docId);
+      if (!doc) return;
+      selectedDocId = doc.id;
+
+      document.getElementById("docModalCode").textContent = doc.id;
+      document.getElementById("docModalVersion").textContent = doc.version;
+      document.getElementById("docModalStatus").textContent = doc.status;
+      document.getElementById("docModalTitle").textContent = doc.title;
+      document.getElementById("docModalMeta").textContent = `${doc.category} • Révisé le ${doc.revisionDate}`;
+      document.getElementById("docModalSummary").textContent = doc.summary;
+      document.getElementById("docModalAuthor").textContent = `Rédacteur : ${doc.author}`;
+      document.getElementById("docModalFacility").textContent = `Établissement : ${doc.facility}`;
+
+      const approveBtn = document.getElementById("approveDocBtn");
+      approveBtn.classList.toggle("hidden", doc.status === "Validé");
+
+      docModalBackdrop.classList.remove("hidden");
+      docModalBackdrop.classList.add("flex");
+    }
+
+    function closeDocModal() {
+      docModalBackdrop.classList.add("hidden");
+      docModalBackdrop.classList.remove("flex");
+    }
+
+    document.getElementById("gedTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".open-doc-btn");
+      if (btn) openDocModal(btn.dataset.docId);
+    });
+    document.getElementById("closeDocModalBtn").addEventListener("click", closeDocModal);
+    document.getElementById("closeDocModalFooterBtn").addEventListener("click", closeDocModal);
+    docModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === docModalBackdrop) closeDocModal();
+    });
+
+    document.getElementById("approveDocBtn").addEventListener("click", () => {
+      const doc = gedDocuments.find(d => d.id === selectedDocId);
+      if (doc) {
+        doc.status = "Validé";
+        closeDocModal();
+        refreshAll();
+        showToast(`Document ${doc.id} validé et diffusé aux équipes.`);
+      }
+    });
+
+    // Modale Fiche Réflexe PRA
+    const praModalBackdrop = document.getElementById("praModalBackdrop");
+    function openPraModal(praId) {
+      const pra = praPlans.find(p => p.id === praId);
+      if (!pra) return;
+      selectedPraId = pra.id;
+
+      document.getElementById("praModalCode").textContent = pra.id;
+      document.getElementById("praModalRto").textContent = `RTO : ${pra.rto}`;
+      document.getElementById("praModalTitle").textContent = pra.title;
+      document.getElementById("praModalLead").textContent = `Pilote cellule de crise : ${pra.lead}`;
+      document.getElementById("praModalLastDrill").textContent = pra.lastDrill;
+      document.getElementById("praModalSteps").innerHTML = pra.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
+
+      praModalBackdrop.classList.remove("hidden");
+      praModalBackdrop.classList.add("flex");
+    }
+
+    function closePraModal() {
+      praModalBackdrop.classList.add("hidden");
+      praModalBackdrop.classList.remove("flex");
+    }
+
+    document.getElementById("praGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".open-pra-btn");
+      if (btn) openPraModal(btn.dataset.praId);
+    });
+    document.getElementById("overviewPraGrid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-pra-id]");
+      if (card) openPraModal(card.dataset.praId);
+    });
+    document.getElementById("closePraModalBtn").addEventListener("click", closePraModal);
+    document.getElementById("closePraModalFooterBtn").addEventListener("click", closePraModal);
+    praModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === praModalBackdrop) closePraModal();
+    });
+
+    document.getElementById("togglePraAlertBtn").addEventListener("click", () => {
+      const pra = praPlans.find(p => p.id === selectedPraId);
+      if (!pra) return;
+      pra.riskLevel = pra.riskLevel === "Normal" ? "Pré-alerte" : "Normal";
+      closePraModal();
+      refreshAll();
+      showToast(`Niveau de vigilance ${pra.id} basculé en mode : ${pra.riskLevel}.`);
+    });
+
+    // Export CSV contextuel selon l'onglet actif
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      let headers = [];
+      let rows = [];
+      let filename = "bluekango_groupesos_export.csv";
+
+      if (activeTab === "ged") {
+        filename = "bluekango_ged_qualite.csv";
+        headers = ["Code", "Intitule", "Categorie", "Etablissement", "Version", "Date_Revision", "Statut"];
+        rows = gedDocuments.map(d => [d.id, `"${d.title}"`, `"${d.category}"`, `"${d.facility}"`, d.version, d.revisionDate, d.status]);
+      } else if (activeTab === "paqss") {
+        filename = "bluekango_paqss_actions.csv";
+        headers = ["ID", "Action", "Origine", "Etablissement", "Pilote", "Echeance", "Avancement", "Statut"];
+        rows = paqssActions.map(a => [a.id, `"${a.title}"`, `"${a.source}"`, `"${a.facility}"`, `"${a.owner}"`, a.deadline, `${a.progress}%`, a.status]);
+      } else if (activeTab === "pra") {
+        filename = "bluekango_pra_continuite.csv";
+        headers = ["Code", "Scenario_PRA", "Niveau_Alerte", "RTO", "Pilote_Crise", "Dernier_Exercice"];
+        rows = praPlans.map(p => [p.id, `"${p.title}"`, p.riskLevel, p.rto, `"${p.lead}"`, p.lastDrill]);
+      } else {
+        filename = "bluekango_fei_evenements_indesirables.csv";
+        headers = ["Reference", "Typologie", "Description", "Etablissement", "Declarant", "Date", "Gravite", "Statut"];
+        rows = feiRecords.map(f => [f.id, `"${f.type}"`, `"${f.description.replace(/"/g, '""')}"`, `"${f.facility}"`, `"${f.reporter}"`, f.date, f.severity, f.status]);
+      }
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Export CSV généré (${filename}).`);
+    });
+
+    // Initialisation
+    refreshAll();
+  </script>
+</body>
+</html>
